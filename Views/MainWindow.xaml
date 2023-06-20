@@ -106,6 +106,13 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
+                        <!--Disabled border-->
+                        <Grid x:Name="DisabledLeftBorder" Visibility="Collapsed" Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="1">
+                            <Border CornerRadius="5"
+                                    Background="Black"
+                                    Opacity="0.5"/>
+                        </Grid>
+
                         <!--Import Folder Button-->
                         <Button Width="150"
                                 Height="40"
@@ -233,6 +240,61 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         
+                        <!--Imported Videos List-->
+                        <Grid x:Name="ImportedVideoList" Visibility="Collapsed" Grid.Row="2" Margin="10" Panel.ZIndex="2">
+                            <Border VerticalAlignment="Bottom" Background="#272727" BorderBrush="#727272" BorderThickness="1.5" Height="150" CornerRadius="5">
+                                <StackPanel>
+                                    <!--Video 1-->
+                                    <StackPanel Orientation="Horizontal" Margin="5 5 0 0">
+                                        <Label Content="Video 1 :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
+                                        <Label Content="{Binding SelectedVideos[0].Name}" Foreground="#AEAEAE" FontFamily="Inter" FontSize="15"/>
+                                    </StackPanel>
+
+                                    <!--Video 2-->
+                                    <StackPanel Orientation="Horizontal" Margin="5 7 0 0">
+                                        <Label Content="Video 2 :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
+                                        <Label Content="{Binding SelectedVideos[1].Name}" Foreground="#AEAEAE" FontFamily="Inter" FontSize="15"/>
+                                    </StackPanel>
+
+                                    <!--Video 3-->
+                                    <StackPanel Orientation="Horizontal" Margin="5 7 0 0">
+                                        <Label Content="Video 3 :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
+                                        <Label Content="{Binding SelectedVideos[2].Name}" Foreground="#AEAEAE" FontFamily="Inter" FontSize="15"/>
+                                    </StackPanel>
+
+                                    <!--Video 4-->
+                                    <StackPanel Orientation="Horizontal" Margin="5 7 0 0">
+                                        <Label Content="Video 4 :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
+                                        <Label Content="{Binding SelectedVideos[3].Name}" Foreground="#AEAEAE" FontFamily="Inter" FontSize="15"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        
+                        <!--Imported Event Log-->
+                        <Grid x:Name="ImportedEventLog" Visibility="Collapsed" Grid.Row="2" Margin="10" Panel.ZIndex="2">
+                            <Border VerticalAlignment="Bottom" Background="#272727" BorderBrush="#727272" BorderThickness="1.5" Height="150" CornerRadius="5">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="5 5 0 0">
+                                        <Label Content="Event Log File :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
+                                        <Label Content="{Binding EventLogCsv.Name}" Foreground="#AEAEAE" FontFamily="Inter" FontSize="15"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!--Imported Data Log-->
+                        <Grid x:Name="ImportedDataLog" Visibility="Collapsed" Grid.Row="2" Margin="10" Panel.ZIndex="2">
+                            <Border VerticalAlignment="Bottom" Background="#272727" BorderBrush="#727272" BorderThickness="1.5" Height="150" CornerRadius="5">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="5 5 0 0">
+                                        <Label Content="Data Log File :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
+                                        <Label Content="{Binding DataLogCsv.Name}" Foreground="#AEAEAE" FontFamily="Inter" FontSize="15"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
                         <!--Items Checker To See If All Files Has Been Added-->
                         <Border Grid.Row="3" Background="#272727" Height="80" CornerRadius="0 0 5 5">
                             <Grid>
@@ -243,19 +305,19 @@
                                 </Grid.ColumnDefinitions>
 
                                 <!--Video-->
-                                <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <StackPanel Tag="VideoList" Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" MouseEnter="FileList_MouseEnter" MouseLeave="FileList_MouseLeave">
                                     <Image Source="C:\Users\SIR-MOBILE-03\source\repos\SIROffline\Resources\Video.png" Width="40" Height="40" Margin="0 5 0 0"/>
                                     <Label Content="{Binding VideoStatusMessage}" Foreground="{Binding SelectedVideos, Converter={StaticResource CollectionToColorConverter}}"/>
                                 </StackPanel>
 
                                 <!--Event Log-->
-                                <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <StackPanel Tag="EventLog" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" MouseEnter="FileList_MouseEnter" MouseLeave="FileList_MouseLeave">
                                     <Image Source="C:\Users\SIR-MOBILE-03\source\repos\SIROffline\Resources\Data.png" Width="40" Height="40" Margin="0 5 0 0"/>
                                     <Label Content="{Binding EventLogStatusMessage}" Foreground="{Binding EventLogCsv, Converter={StaticResource NullToColorConverter}}"/>
                                 </StackPanel>
                                 
                                 <!--Data Log-->
-                                <StackPanel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <StackPanel Tag="DataLog" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" MouseEnter="FileList_MouseEnter" MouseLeave="FileList_MouseLeave">
                                     <Image Source="C:\Users\SIR-MOBILE-03\source\repos\SIROffline\Resources\Data.png" Width="40" Height="40" Margin="0 5 0 0"/>
                                     <Label Content="{Binding DataLogStatusMessage}" Foreground="{Binding DataLogCsv, Converter={StaticResource NullToColorConverter}}"/>
                                 </StackPanel>

@@ -59,6 +59,8 @@ namespace SIROffline.Views
             thread.Start();
         }
 
+        private string videoParams = "";
+
         private void ProcessFrames()
         {
             MFFactory frameFactory = new MFFactory();
@@ -105,7 +107,7 @@ namespace SIROffline.Views
                     {
                         if (viewModel.SelectedVideos[i] != null)
                         {
-                            ((IMFSource)mfReader[i]).SourceFrameGet(-1, out frame[i], "");
+                            ((IMFSource)mfReader[i]).SourceFrameGet(-1, out frame[i], videoParams);
                             frameToOverlay.MFOverlayRect(frame[i], null, ref overlayRect[i], eMFOverlayFlags.eMFOF_Crop, overlayTransparency, "", "");
                         }
                     }
@@ -184,6 +186,8 @@ namespace SIROffline.Views
                             mfReader[i].ReaderOpen(viewModel.SelectedVideos[i].Path, "");
                         }
                     }
+
+                    DisabledLeftBorder.Visibility = Visibility.Visible;
                 }
                 else
                 {
@@ -199,6 +203,8 @@ namespace SIROffline.Views
                 isStartReview = false;
 
                 mfPreview.PreviewEnable("", 0, 0);
+
+                DisabledLeftBorder.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -209,11 +215,55 @@ namespace SIROffline.Views
 
             if (tb.Text.Contains("PAUSE"))
             {
-                tb.Text = "RESUME\nVIDEO";
+                if (isStartReview)
+                {
+                    tb.Text = "RESUME\nVIDEO";
+                    videoParams = "pause=true";
+                }
             }
             else
             {
-                tb.Text = "PAUSE\nVIDEO";
+                if (isStartReview)
+                {
+                    tb.Text = "PAUSE\nVIDEO";
+                    videoParams = "";
+                }
+            }
+        }
+
+        private void FileList_MouseEnter(object sender, MouseEventArgs e)
+        {
+            var obj = sender as StackPanel;
+
+            switch(obj.Tag)
+            {
+                case "VideoList":
+                    ImportedVideoList.Visibility = Visibility.Visible;
+                    break;
+                case "EventLog":
+                    ImportedEventLog.Visibility = Visibility.Visible;
+                    break;
+                case "DataLog":
+                    ImportedDataLog.Visibility = Visibility.Visible;
+                    break;
+            }
+        }
+
+        private void FileList_MouseLeave(object sender, MouseEventArgs e)
+        {
+            var obj = sender as StackPanel;
+
+            switch (obj.Tag)
+            {
+                case "VideoList":
+                    ImportedVideoList.Visibility = Visibility.Collapsed;
+                    break;
+                case "EventLog":
+                    ImportedEventLog.Visibility = Visibility.Collapsed;
+                    break;
+                case "DataLog":
+                    ImportedDataLog.Visibility = Visibility.Collapsed;
+                    break;
             }
         }
     }

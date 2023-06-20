@@ -1,0 +1,271 @@
+﻿using Prism.Commands;
+using Prism.Mvvm;
+using SIROffline.Interfaces;
+using SIROffline.Models;
+using SIROffline.Views;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Forms;
+
+namespace SIROffline.ViewModels
+{
+    public class MainWindowViewModel : BindableBase
+    {
+        public string VideoStatusMessage => SelectedVideos.Any() ? "Video has been added" : "No video added";
+        public string DataLogStatusMessage => DataLogCsv != null ? "Data log added" : "No data log added";
+        public string EventLogStatusMessage => EventLogCsv != null ? "Event log added" : "No event log added";
+
+        private FileModel _dataLogCsv;
+        public FileModel DataLogCsv
+        {
+            get => _dataLogCsv;
+            set => SetProperty(ref _dataLogCsv, value);
+        }
+
+        private FileModel _eventLogCsv;
+        public FileModel EventLogCsv
+        {
+            get => _eventLogCsv;
+            set => SetProperty(ref _eventLogCsv, value);
+        }
+
+        public ObservableCollection<FileModel> SelectedVideos { get; } = new ObservableCollection<FileModel>();
+
+        private ObservableCollection<IFileSystemElement> _importedFolders;
+        public ObservableCollection<IFileSystemElement> ImportedFolders
+        {
+            get => _importedFolders;
+            set => SetProperty(ref _importedFolders, value);
+        }
+
+        public DelegateCommand ImportCommand { get; private set; }
+
+        private FolderModel _currentFolder;
+        public FolderModel CurrentFolder
+        {
+            get => _currentFolder;
+            set => SetProperty(ref _currentFolder, value);
+        }
+
+        private BreadcrumbModel _breadcrumb;
+        public BreadcrumbModel Breadcrumb
+        {
+            get => _breadcrumb;
+            set => SetProperty(ref _breadcrumb, value);
+        }
+
+        private List<FolderModel> ImportedFoldersCache { get; } = new List<FolderModel>();
+
+        public DelegateCommand<IFileSystemElement> NavigateCommand { get; private set; }
+        public DelegateCommand<BreadcrumbItemModel> NavigateToBreadcrumbItemCommand { get; private set; }
+
+        public MainWindowViewModel()
+        {
+            ImportedFolders = new ObservableCollection<IFileSystemElement>();
+            ImportCommand = new DelegateCommand(ImportFolder);
+
+            Breadcrumb = new BreadcrumbModel();
+
+            NavigateCommand = new DelegateCommand<IFileSystemElement>(Navigate);
+            NavigateToBreadcrumbItemCommand = new DelegateCommand<BreadcrumbItemModel>(NavigateToBreadcrumbItem);
+        }
+
+        private void StartStopReview()
+        {
+
+        }
+
+        private void ImportFolder()
+        {
+            using (var dialog = new FolderBrowserDialog())
+            {
+                DialogResult result = dialog.ShowDialog();
+
+                if (result == DialogResult.OK && !string.IsNullOrWhiteSpace(dialog.SelectedPath))
+                {
+                    FolderModel folder = new FolderModel { Path = dialog.SelectedPath };
+
+                    // Populate newFolder.SubFolders
+                    foreach (var directory in Directory.GetDirectories(dialog.SelectedPath))
+                    {
+                        folder.SubFolders.Add(new FolderModel { Path = directory, Type = FileType.Folder });
+                    }
+
+                    // Populate newFolder.Files with video and CSV files
+                    foreach (var filePath in Directory.GetFiles(dialog.SelectedPath))
+                    {
+                        var extension = Path.GetExtension(filePath);
+                        if (extension == ".csv")
+                        {
+                            folder.Files.Add(new FileModel { Path = filePath, Type = FileType.Csv });
+                        }
+
+                        if (extension == ".mp4")
+                        {
+                            folder.Files.Add(new FileModel { Path = filePath, Type = FileType.Video });
+                        }
+                    }
+
+                    ImportedFolders.Add(folder);
+
+                    if (!Breadcrumb.Items.Any())
+                    {
+                        Breadcrumb.Items.Add(new BreadcrumbItemModel { DisplayNameOverride = "All" });
+                    }
+
+                    ImportedFoldersCache.Add(folder);
+                }
+            }
+        }
+
+        private void NavigateToBreadcrumbItem(BreadcrumbItemModel item)
+        {
+            if (item.Element is FolderModel folder)
+            {
+                // Navigate to the folder.
+                Navigate(folder);
+
+                // Trim the breadcrumb items.
+                var index = Breadcrumb.Items.IndexOf(item);
+                Breadcrumb.Items = new ObservableCollection<BreadcrumbItemModel>(Breadcrumb.Items.Take(index + 1));
+            }
+            else if (item.DisplayName == "All")
+            {
+                // Clear the current folder and show all imported folders.
+                CurrentFolder = null;
+                ImportedFolders.Clear();
+                foreach (var importedFolder in ImportedFoldersCache)
+                {
+                    ImportedFolders.Add(importedFolder);
+                }
+
+                // Trim the breadcrumb items.
+                Breadcrumb.Items = new ObservableCollection<BreadcrumbItemModel>(Breadcrumb.Items.Take(1));
+            }
+        }
+
+
+        private void Navigate(IFileSystemElement element)
+        {
+            if (element is FolderModel folder)
+            {
+                // Populate the folder if it hasn't been populated yet.
+                if (!folder.SubFolders.Any() && !folder.Files.Any())
+                {
+                    PopulateFolder(folder);
+                }
+
+                CurrentFolder = folder;
+                ImportedFolders.Clear();
+
+                foreach (var subFolder in folder.SubFolders)
+                {
+                    ImportedFolders.Add(subFolder);
+                }
+
+                foreach (var file in folder.Files)
+                {
+                    ImportedFolders.Add(file);
+                }
+
+                Breadcrumb.Items.Add(new BreadcrumbItemModel { Element = folder });
+            }
+            else if (element is FileModel file1 && file1.Type == FileType.Video)
+            {
+                if (!file1.IsSelected && SelectedVideos.Count < 4)
+                {
+                    SelectedVideos.Add(file1);
+                    file1.IsSelected = true;
+                }
+                else if (file1.IsSelected)
+                {
+                    SelectedVideos.Remove(file1);
+                    file1.IsSelected = false;
+                }
+
+                RaisePropertyChanged(nameof(VideoStatusMessage));
+                RaisePropertyChanged(nameof(SelectedVideos));
+                return;
+            }
+            else if (element is FileModel file && file.Type == FileType.Csv)
+            {
+                if (file.IsSelected)
+                {
+                    // File is already selected, deselect and remove from DataLogCsv or EventLogCsv.
+                    if (DataLogCsv == file)
+                    {
+                        DataLogCsv = null;
+                        RaisePropertyChanged(nameof(DataLogStatusMessage));
+                    }
+                    else if (EventLogCsv == file)
+                    {
+                        EventLogCsv = null;
+                        RaisePropertyChanged(nameof(EventLogStatusMessage));
+                    }
+                    file.IsSelected = false;
+                }
+                else
+                {
+                    // File is not selected, show CsvTypeSelectionWindow to select type.
+                    var window = new CsvTypeSelectionWindow();
+                    if (window.ShowDialog() == true)
+                    {
+                        if (window.SelectedCsvType == CsvType.DataLog)
+                        {
+                            // Only select if there is no selected data log csv yet.
+                            if (DataLogCsv == null)
+                            {
+                                DataLogCsv = file;
+                                file.IsSelected = true;
+                                RaisePropertyChanged(nameof(DataLogStatusMessage));
+                            }
+                        }
+                        else if (window.SelectedCsvType == CsvType.EventLog)
+                        {
+                            // Only select if there is no selected event log csv yet.
+                            if (EventLogCsv == null)
+                            {
+                                EventLogCsv = file;
+                                file.IsSelected = true;
+                                RaisePropertyChanged(nameof(EventLogStatusMessage));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private void PopulateFolder(FolderModel folder)
+        {
+            foreach (var directory in Directory.GetDirectories(folder.Path))
+            {
+                var subFolder = new FolderModel { Path = directory, Type = FileType.Folder };
+                folder.SubFolders.Add(subFolder);
+
+                // Recursively populate this subfolder.
+                PopulateFolder(subFolder);
+            }
+
+            foreach (var filePath in Directory.GetFiles(folder.Path))
+            {
+                var extension = Path.GetExtension(filePath);
+                if (extension == ".csv")
+                {
+                    folder.Files.Add(new FileModel { Path = filePath, Type = FileType.Csv });
+                }
+
+                if (extension == ".mp4")
+                {
+                    folder.Files.Add(new FileModel { Path = filePath, Type = FileType.Video });
+                }
+            }
+        }
+    }
+}

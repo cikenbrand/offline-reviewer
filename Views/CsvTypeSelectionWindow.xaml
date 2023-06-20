@@ -1,0 +1,145 @@
+﻿<Window x:Class="SIROffline.Views.CsvTypeSelectionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:SIROffline.Views"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        WindowStartupLocation="CenterScreen"
+        Background="Transparent"
+        mc:Ignorable="d"
+        Height="250" Width="400">
+    <Border Background="#171717" CornerRadius="10" BorderBrush="Gray" BorderThickness="2">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="#000000" Margin="0 0 0 10" CornerRadius="10 10 0 0">
+                <Label Foreground="White"
+                   FontSize="15"
+                   Margin="10 0 0 0"
+                   VerticalAlignment="Center"
+                   Content="Choose File Type"/>
+            </Border>
+
+            <StackPanel Margin="10" Grid.Row="1">
+                <!--Data Log RadioButton-->
+                <RadioButton x:Name="DataLogRadio" Content="Data Log" Margin="0 0 0 10" IsChecked="True">
+                    <RadioButton.Foreground>
+                        <SolidColorBrush Color="White" />
+                    </RadioButton.Foreground>
+                    <RadioButton.Template>
+                        <ControlTemplate TargetType="{x:Type RadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <ToggleButton IsChecked="{Binding Path=IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                              Background="{TemplateBinding Background}"
+                              BorderBrush="{TemplateBinding BorderBrush}"
+                              BorderThickness="{TemplateBinding BorderThickness}">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                            <Border Background="Transparent" BorderBrush="Transparent" BorderThickness="{TemplateBinding BorderThickness}">
+                                                <Grid>
+                                                    <Ellipse x:Name="circle" Width="23" Height="23" Fill="White" Stroke="{TemplateBinding Foreground}" StrokeThickness="2" />
+                                                    <Ellipse x:Name="dot" Width="13" Height="13" Fill="Black" Visibility="Collapsed" />
+                                                </Grid>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter TargetName="dot" Property="Visibility" Value="Visible" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                                <TextBlock Text="{TemplateBinding Content}" Foreground="White" Margin="15,0,0,0" FontSize="15" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ControlTemplate>
+                    </RadioButton.Template>
+                </RadioButton>
+
+                <!--Event Log RadioButton-->
+                <RadioButton x:Name="EventLogRadio" Content="Event Log">
+                    <RadioButton.Foreground>
+                        <SolidColorBrush Color="White" />
+                    </RadioButton.Foreground>
+                    <RadioButton.Template>
+                        <ControlTemplate TargetType="{x:Type RadioButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <ToggleButton IsChecked="{Binding Path=IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                              Background="{TemplateBinding Background}"
+                              BorderBrush="{TemplateBinding BorderBrush}"
+                              BorderThickness="{TemplateBinding BorderThickness}">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                            <Border Background="Transparent" BorderBrush="Transparent" BorderThickness="{TemplateBinding BorderThickness}">
+                                                <Grid>
+                                                    <Ellipse x:Name="circle" Width="23" Height="23" Fill="White" Stroke="{TemplateBinding Foreground}" StrokeThickness="2" />
+                                                    <Ellipse x:Name="dot" Width="13" Height="13" Fill="Black" Visibility="Collapsed" />
+                                                </Grid>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter TargetName="dot" Property="Visibility" Value="Visible" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                                <TextBlock Text="{TemplateBinding Content}" Foreground="White" Margin="15,0,0,0" FontSize="15" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ControlTemplate>
+                    </RadioButton.Template>
+                </RadioButton>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0 70 0 0">
+                    <Button Width="170"
+                        Height="35"
+                        Margin="0 0 10 0"
+                        HorizontalAlignment="Left"
+                        Click="CloseButton_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Border" Background="#1A4586" CornerRadius="5">
+                                    <Label VerticalAlignment="Center" HorizontalAlignment="Center" Content="Cancel" FontSize="15" FontFamily="Inter" Foreground="White"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Border" Property="Background" Value="#1F529D"/>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="Border" Property="Background" Value="#143D79"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Button Width="170"
+                        Height="35"
+                        Margin="0"
+                        HorizontalAlignment="Left"
+                        Click="OkButton_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Border" Background="#1A4586" CornerRadius="5">
+                                    <Label VerticalAlignment="Center" HorizontalAlignment="Center" Content="Apply" FontSize="15" FontFamily="Inter" Foreground="White"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Border" Property="Background" Value="#1F529D"/>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="Border" Property="Background" Value="#143D79"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

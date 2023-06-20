@@ -416,6 +416,7 @@
                             </Slider>
 
                             <Label Grid.Column="2"
+                                   x:Name="TotalDurationText"
                                    Content="00:00:00"
                                    Foreground="White"
                                    Margin="10 0 10 0"

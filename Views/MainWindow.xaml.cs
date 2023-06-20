@@ -107,23 +107,20 @@ namespace SIROffline.Views
                     {
                         if (viewModel.SelectedVideos[i] != null)
                         {
-                            ((IMFSource)mfReader[i]).SourceFrameGet(-1, out frame[i], videoParams);
+                            ((IMFSource)mfReader[i]).SourceFrameGetByTime(-1, -1, out frame[i], videoParams);
                             frameToOverlay.MFOverlayRect(frame[i], null, ref overlayRect[i], eMFOverlayFlags.eMFOF_Crop, overlayTransparency, "", "");
                         }
                     }
-                    //((IMFSource)mfReader[0]).SourceFrameGet(-1, out frame[0], "");
-                    //((IMFSource)mfReader[1]).SourceFrameGet(-1, out frame[1], "");
-                    //((IMFSource)mfReader[2]).SourceFrameGet(-1, out frame[2], "");
-                    //((IMFSource)mfReader[3]).SourceFrameGet(-1, out frame[3], "");
-
-                    // video frame
-                    //frameToOverlay.MFOverlayRect(frame[0], null, ref overlayRect[0], eMFOverlayFlags.eMFOF_Crop, overlayTransparency, "", "");
-                    //frameToOverlay.MFOverlayRect(frame[1], null, ref overlayRect[1], eMFOverlayFlags.eMFOF_Crop, overlayTransparency, "", "");
-                    //frameToOverlay.MFOverlayRect(frame[2], null, ref overlayRect[2], eMFOverlayFlags.eMFOF_Crop, overlayTransparency, "", "");
-                    //frameToOverlay.MFOverlayRect(frame[3], null, ref overlayRect[3], eMFOverlayFlags.eMFOF_Crop, overlayTransparency, "", "");
 
                     // send to receiver
                     ((IMFReceiver)mfPreview).ReceiverFramePut(frameToOverlay, -1, "");
+
+                    M_TIME mTime;
+                    frame[0].MFTimeGet(out mTime);
+
+                    double vidPos = (double)mTime.rtStartTime / 10000000;
+
+                    Debug.WriteLine(vidPos.ToString());
 
                     foreach (var f in frame)
                     {
@@ -186,6 +183,14 @@ namespace SIROffline.Views
                             mfReader[i].ReaderOpen(viewModel.SelectedVideos[i].Path, "");
                         }
                     }
+
+                    double duration;
+                    mfReader[0].ReaderDurationGet(out duration);
+
+                    TimeSpan time = TimeSpan.FromSeconds(duration);
+                    string durationString = time.ToString(@"hh\:mm\:ss");
+
+                    TotalDurationText.Content = durationString;
 
                     DisabledLeftBorder.Visibility = Visibility.Visible;
                 }

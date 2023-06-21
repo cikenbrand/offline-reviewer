@@ -112,15 +112,23 @@ namespace SIROffline.Views
                         }
                     }
 
+                    string durationAnc;
+                    frame[0].MFStrGet("myCustomTag", out durationAnc);
+
+                    // send current duration to ui (anc)
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        CurrentDurationText.Content = durationAnc;
+                    });
+
                     // send to receiver
                     ((IMFReceiver)mfPreview).ReceiverFramePut(frameToOverlay, -1, "");
 
+                    // actual current video duration
                     M_TIME mTime;
                     frame[0].MFTimeGet(out mTime);
-
                     double vidPos = (double)mTime.rtStartTime / 10000000;
-
-                    Debug.WriteLine(vidPos.ToString());
+                    //Debug.WriteLine(vidPos.ToString());
 
                     foreach (var f in frame)
                     {
@@ -169,38 +177,64 @@ namespace SIROffline.Views
 
             if (tb.Text.Contains("START"))
             {
-                if(viewModel.SelectedVideos.Any() && viewModel.EventLogCsv != null && viewModel.DataLogCsv != null)
+                if(viewModel.SelectedVideos.Count > 0)
                 {
-                    mfPreview.PreviewEnable("", 0, 1);
-
-                    tb.Text = "STOP\nREVIEW";
-                    isStartReview = true;
-
-                    for(int i = 0; i < viewModel.SelectedVideos.Count; i++) 
+                    if (viewModel.SelectedVideos[0]?.Name.StartsWith("Channel 1") == true &&
+                    (viewModel.SelectedVideos.Count < 2 || viewModel.SelectedVideos[1]?.Name.StartsWith("Channel 2") == true) &&
+                    (viewModel.SelectedVideos.Count < 3 || viewModel.SelectedVideos[2]?.Name.StartsWith("Channel 3") == true) &&
+                    (viewModel.SelectedVideos.Count < 4 || viewModel.SelectedVideos[3]?.Name.StartsWith("Channel 4") == true))
                     {
-                        if (viewModel.SelectedVideos[i] != null)
+                        if (viewModel.SelectedVideos.Any() && viewModel.EventLogCsv != null && viewModel.DataLogCsv != null)
                         {
-                            mfReader[i].ReaderOpen(viewModel.SelectedVideos[i].Path, "");
+                            mfPreview.PreviewEnable("", 0, 1);
+
+                            tb.Text = "STOP\nREVIEW";
+                            isStartReview = true;
+
+                            for (int i = 0; i < viewModel.SelectedVideos.Count; i++)
+                            {
+                                if (viewModel.SelectedVideos[i] != null)
+                                {
+                                    mfReader[i].ReaderOpen(viewModel.SelectedVideos[i].Path, "");
+                                }
+                            }
+
+                            double duration;
+                            mfReader[0].ReaderDurationGet(out duration);
+
+                            TimeSpan time = TimeSpan.FromSeconds(duration);
+                            string durationString = time.ToString(@"hh\:mm\:ss");
+
+                            TotalDurationText.Content = durationString;
+
+                            DisabledLeftBorder.Visibility = Visibility.Visible;
+                        }
+                        else
+                        {
+                            var errorDialogWindow = new ErrorDialogWindow();
+                            errorDialogWindow.ErrorMessageTB.Text = "Please ensure a video, event log, and data log\r\nhave been added.";
+                            System.Media.SystemSounds.Exclamation.Play();
+                            errorDialogWindow.ShowDialog();
                         }
                     }
-
-                    double duration;
-                    mfReader[0].ReaderDurationGet(out duration);
-
-                    TimeSpan time = TimeSpan.FromSeconds(duration);
-                    string durationString = time.ToString(@"hh\:mm\:ss");
-
-                    TotalDurationText.Content = durationString;
-
-                    DisabledLeftBorder.Visibility = Visibility.Visible;
+                    else
+                    {
+                        // Show error message
+                        var errorDialogWindow = new ErrorDialogWindow();
+                        errorDialogWindow.ErrorMessageTB.Text = "Please ensure that the videos has been added to its\r\nrespective channel.";
+                        errorDialogWindow.ShowDialog();
+                        return;
+                    }
                 }
                 else
                 {
+                    // Show error message
                     var errorDialogWindow = new ErrorDialogWindow();
-                    errorDialogWindow.ErrorMessageTB.Text = "Please ensure a video, event log, and data log\r\nhave been added.";
-                    System.Media.SystemSounds.Exclamation.Play();
+                    errorDialogWindow.ErrorMessageTB.Text = "No video found.";
                     errorDialogWindow.ShowDialog();
+                    return;
                 }
+                
             }
             else
             {

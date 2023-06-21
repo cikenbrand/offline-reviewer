@@ -151,6 +151,7 @@ namespace SIROffline.ViewModels
             }
         }
 
+        private string _videoDirectory;
 
         private void Navigate(IFileSystemElement element)
         {
@@ -181,6 +182,50 @@ namespace SIROffline.ViewModels
             {
                 if (!file1.IsSelected && SelectedVideos.Count < 4)
                 {
+                    // Construct the corresponding anc file path
+                    var videoFilePath = file1.Path;
+                    var directory = Path.GetDirectoryName(videoFilePath);
+                    var videoFileName = Path.GetFileNameWithoutExtension(videoFilePath);
+                    var ancFilePath = Path.Combine(directory, videoFileName + ".anc");
+
+                    // Check if the anc file exists
+                    if (!File.Exists(ancFilePath))
+                    {
+                        // .anc file does not exist, show error
+                        var errorDialogWindow = new ErrorDialogWindow();
+                        errorDialogWindow.ErrorMessageTB.Text = $".anc file for {videoFileName} not found";
+                        errorDialogWindow.ShowDialog();
+                        return;
+                    }
+
+                    // Expected channel based on the number of videos already selected
+                    string expectedChannel = $"Channel {SelectedVideos.Count + 1}";
+
+                    if (!videoFileName.StartsWith(expectedChannel))
+                    {
+                        // Show error message
+                        var errorDialogWindow = new ErrorDialogWindow();
+                        errorDialogWindow.ErrorMessageTB.Text = $"Video must start with '{expectedChannel}'.";
+                        errorDialogWindow.ShowDialog();
+                        return;
+                    }
+
+                    // If this is the first video file selected, store the directory
+                    if (_videoDirectory == null)
+                    {
+                        _videoDirectory = Path.GetDirectoryName(file1.Path);
+                    }
+                    // If this is not the first video file selected, ensure it comes from the same directory
+                    else if (_videoDirectory != Path.GetDirectoryName(file1.Path))
+                    {
+                        // Show error message
+                        var errorDialogWindow = new ErrorDialogWindow();
+                        errorDialogWindow.ErrorMessageTB.Text = "All selected videos must be from the same directory.";
+                        System.Media.SystemSounds.Exclamation.Play();
+                        errorDialogWindow.ShowDialog();
+                        return;
+                    }
+
                     SelectedVideos.Add(file1);
                     file1.IsSelected = true;
                 }
@@ -188,6 +233,12 @@ namespace SIROffline.ViewModels
                 {
                     SelectedVideos.Remove(file1);
                     file1.IsSelected = false;
+
+                    // If no more videos are selected, clear the directory
+                    if (SelectedVideos.Count == 0)
+                    {
+                        _videoDirectory = null;
+                    }
                 }
 
                 RaisePropertyChanged(nameof(VideoStatusMessage));

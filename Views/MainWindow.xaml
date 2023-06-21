@@ -244,27 +244,27 @@
                         <Grid x:Name="ImportedVideoList" Visibility="Collapsed" Grid.Row="2" Margin="10" Panel.ZIndex="2">
                             <Border VerticalAlignment="Bottom" Background="#272727" BorderBrush="#727272" BorderThickness="1.5" Height="150" CornerRadius="5">
                                 <StackPanel>
-                                    <!--Video 1-->
+                                    <!--Ch1 1-->
                                     <StackPanel Orientation="Horizontal" Margin="5 5 0 0">
-                                        <Label Content="Video 1 :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
+                                        <Label Content="Channel 1 :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
                                         <Label Content="{Binding SelectedVideos[0].Name}" Foreground="#AEAEAE" FontFamily="Inter" FontSize="15"/>
                                     </StackPanel>
 
-                                    <!--Video 2-->
+                                    <!--Ch 2-->
                                     <StackPanel Orientation="Horizontal" Margin="5 7 0 0">
-                                        <Label Content="Video 2 :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
+                                        <Label Content="Channel 2 :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
                                         <Label Content="{Binding SelectedVideos[1].Name}" Foreground="#AEAEAE" FontFamily="Inter" FontSize="15"/>
                                     </StackPanel>
 
-                                    <!--Video 3-->
+                                    <!--Ch 3-->
                                     <StackPanel Orientation="Horizontal" Margin="5 7 0 0">
-                                        <Label Content="Video 3 :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
+                                        <Label Content="Channel 3 :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
                                         <Label Content="{Binding SelectedVideos[2].Name}" Foreground="#AEAEAE" FontFamily="Inter" FontSize="15"/>
                                     </StackPanel>
 
-                                    <!--Video 4-->
+                                    <!--Ch 4-->
                                     <StackPanel Orientation="Horizontal" Margin="5 7 0 0">
-                                        <Label Content="Video 4 :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
+                                        <Label Content="Channel 4 :" Foreground="White" FontFamily="Inter" FontWeight="Bold" FontSize="15"/>
                                         <Label Content="{Binding SelectedVideos[3].Name}" Foreground="#AEAEAE" FontFamily="Inter" FontSize="15"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -364,6 +364,7 @@
                             </Grid.ColumnDefinitions>
 
                             <Label Grid.Column="0"
+                                   x:Name="CurrentDurationText"
                                    Content="00:00:00"
                                    Foreground="White"
                                    VerticalAlignment="Center"

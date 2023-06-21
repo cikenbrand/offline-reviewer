@@ -60,7 +60,9 @@ namespace SIROffline.Views
         }
 
         private string videoParams = "";
+        private double dblPos = -1;
 
+        MF_RECT[] overlayRect = new MF_RECT[4];
         private void ProcessFrames()
         {
             MFFactory frameFactory = new MFFactory();
@@ -69,7 +71,6 @@ namespace SIROffline.Views
             MFFrame frameToOverlay;
             MFFrame[] frame = new MFFrame[4];
 
-            MF_RECT[] overlayRect = new MF_RECT[4];
             overlayRect[0].dblHeight = 324;
             overlayRect[0].dblWidth = 576;
             overlayRect[0].dblPosX = 0;
@@ -107,7 +108,7 @@ namespace SIROffline.Views
                     {
                         if (viewModel.SelectedVideos[i] != null)
                         {
-                            ((IMFSource)mfReader[i]).SourceFrameGetByTime(-1, -1, out frame[i], videoParams);
+                            ((IMFSource)mfReader[i]).SourceFrameGetByTime(dblPos, -1, out frame[i], videoParams);
                             frameToOverlay.MFOverlayRect(frame[i], null, ref overlayRect[i], eMFOverlayFlags.eMFOF_Crop, overlayTransparency, "", "");
                         }
                     }
@@ -121,14 +122,14 @@ namespace SIROffline.Views
                         CurrentDurationText.Content = durationAnc;
                     });
 
-                    // send to receiver
-                    ((IMFReceiver)mfPreview).ReceiverFramePut(frameToOverlay, -1, "");
-
-                    // actual current video duration
+                    // actual current video duration (use first frame only as the ref)
                     M_TIME mTime;
                     frame[0].MFTimeGet(out mTime);
                     double vidPos = (double)mTime.rtStartTime / 10000000;
-                    //Debug.WriteLine(vidPos.ToString());
+                    viewModel.CurrentVidDuration = vidPos;
+
+                    // send to receiver
+                    ((IMFReceiver)mfPreview).ReceiverFramePut(frameToOverlay, -1, "");
 
                     foreach (var f in frame)
                     {
@@ -199,12 +200,17 @@ namespace SIROffline.Views
                                 }
                             }
 
+                            // Total duration of the playback vid
                             double duration;
                             mfReader[0].ReaderDurationGet(out duration);
-
                             TimeSpan time = TimeSpan.FromSeconds(duration);
-                            string durationString = time.ToString(@"hh\:mm\:ss");
 
+                            Application.Current.Dispatcher.Invoke(() =>
+                            {
+                                TimeBarSlider.Maximum = duration;
+                            });
+
+                            string durationString = time.ToString(@"hh\:mm\:ss");
                             TotalDurationText.Content = durationString;
 
                             DisabledLeftBorder.Visibility = Visibility.Visible;
@@ -304,6 +310,137 @@ namespace SIROffline.Views
                     ImportedDataLog.Visibility = Visibility.Collapsed;
                     break;
             }
+        }
+
+        private void ChangeChannelButton_Click(object sender, RoutedEventArgs e)
+        {
+            var clickedButton = (Button)sender;
+            var clickedTag = clickedButton.Tag.ToString();
+
+            var blueBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1A71A1"));
+            var blackBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#272727"));
+
+            var allChannelBtn = (Button)this.FindName("AllChannel");
+            var allChannelBorder = (Border)allChannelBtn.Template.FindName("Border", allChannelBtn);
+
+            var channel1Btn = (Button)this.FindName("Channel1");
+            var channel1Border = (Border)channel1Btn.Template.FindName("Border", channel1Btn);
+
+            var channel2Btn = (Button)this.FindName("Channel2");
+            var channel2Border = (Border)channel2Btn.Template.FindName("Border", channel2Btn);
+
+            var channel3Btn = (Button)this.FindName("Channel3");
+            var channel3Border = (Border)channel3Btn.Template.FindName("Border", channel3Btn);
+
+            var channel4Btn = (Button)this.FindName("Channel4");
+            var channel4Border = (Border)channel4Btn.Template.FindName("Border", channel4Btn);
+
+            if (clickedTag == "AllChannel")
+            {
+                allChannelBorder.Background = blueBrush;
+                channel1Border.Background = blackBrush;
+                channel2Border.Background = blackBrush;
+                channel3Border.Background = blackBrush;
+                channel4Border.Background = blackBrush;
+
+                overlayRect[0].dblHeight = 324;
+                overlayRect[0].dblWidth = 576;
+                overlayRect[0].dblPosX = 0;
+                overlayRect[0].dblPosY = 0;
+
+                overlayRect[1].dblHeight = 324;
+                overlayRect[1].dblWidth = 576;
+                overlayRect[1].dblPosX = 576;
+                overlayRect[1].dblPosY = 0;
+
+                overlayRect[2].dblHeight = 324;
+                overlayRect[2].dblWidth = 576;
+                overlayRect[2].dblPosX = 0;
+                overlayRect[2].dblPosY = 324;
+
+                overlayRect[3].dblHeight = 324;
+                overlayRect[3].dblWidth = 576;
+                overlayRect[3].dblPosX = 576;
+                overlayRect[3].dblPosY = 324;
+            }
+            else if (clickedTag == "Channel1" && viewModel.SelectedVideos.Count >= 1)
+            {
+                allChannelBorder.Background = blackBrush;
+                channel1Border.Background = blueBrush;
+                channel2Border.Background = blackBrush;
+                channel3Border.Background = blackBrush;
+                channel4Border.Background = blackBrush;
+
+                overlayRect[0].dblHeight = 648;
+                overlayRect[0].dblWidth = 1152;
+                overlayRect[0].dblPosX = 0;
+                overlayRect[0].dblPosY = 0;
+
+                overlayRect[1].dblPosX = -5000;
+                overlayRect[2].dblPosX = -5000;
+                overlayRect[3].dblPosX = -5000;
+            }
+            else if (clickedTag == "Channel2" && viewModel.SelectedVideos.Count >= 2)
+            {
+                allChannelBorder.Background = blackBrush;
+                channel1Border.Background = blackBrush;
+                channel2Border.Background = blueBrush;
+                channel3Border.Background = blackBrush;
+                channel4Border.Background = blackBrush;
+
+                overlayRect[1].dblHeight = 648;
+                overlayRect[1].dblWidth = 1152;
+                overlayRect[1].dblPosX = 0;
+                overlayRect[1].dblPosY = 0;
+
+                overlayRect[0].dblPosX = -5000;
+                overlayRect[2].dblPosX = -5000;
+                overlayRect[3].dblPosX = -5000;
+            }
+            else if (clickedTag == "Channel3" && viewModel.SelectedVideos.Count >= 3)
+            {
+                allChannelBorder.Background = blackBrush;
+                channel1Border.Background = blackBrush;
+                channel2Border.Background = blackBrush;
+                channel3Border.Background = blueBrush;
+                channel4Border.Background = blackBrush;
+
+                overlayRect[2].dblHeight = 648;
+                overlayRect[2].dblWidth = 1152;
+                overlayRect[2].dblPosX = 0;
+                overlayRect[2].dblPosY = 0;
+
+                overlayRect[0].dblPosX = -5000;
+                overlayRect[1].dblPosX = -5000;
+                overlayRect[3].dblPosX = -5000;
+            }
+            else if (clickedTag == "Channel4" && viewModel.SelectedVideos.Count >= 4)
+            {
+                allChannelBorder.Background = blackBrush;
+                channel1Border.Background = blackBrush;
+                channel2Border.Background = blackBrush;
+                channel3Border.Background = blackBrush;
+                channel4Border.Background = blueBrush;
+
+                overlayRect[3].dblHeight = 648;
+                overlayRect[3].dblWidth = 1152;
+                overlayRect[3].dblPosX = 0;
+                overlayRect[3].dblPosY = 0;
+
+                overlayRect[0].dblPosX = -5000;
+                overlayRect[1].dblPosX = -5000;
+                overlayRect[2].dblPosX = -5000;
+            }
+        }
+
+        private void Thumb_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
+        {
+            dblPos = -1;
+        }
+
+        private void Thumb_DragDelta(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
+        {
+            dblPos = TimeBarSlider.Value;
         }
     }
 }

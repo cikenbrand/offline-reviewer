@@ -18,6 +18,13 @@ namespace SIROffline.ViewModels
 {
     public class MainWindowViewModel : BindableBase
     {
+        private double currentVidDuration;
+        public double CurrentVidDuration
+        {
+            get { return currentVidDuration; }
+            set { SetProperty(ref currentVidDuration, value); }
+        }
+
         public string VideoStatusMessage => SelectedVideos.Any() ? "Video has been added" : "No video added";
         public string DataLogStatusMessage => DataLogCsv != null ? "Data log added" : "No data log added";
         public string EventLogStatusMessage => EventLogCsv != null ? "Event log added" : "No event log added";

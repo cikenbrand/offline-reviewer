@@ -35,7 +35,8 @@
               Background="#000000">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="30"/>
-                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
@@ -44,7 +45,65 @@
                    Foreground="White"
                    VerticalAlignment="Center"
                    Content="SIR OFFLINE"/>
-            <StackPanel Grid.Column="2"
+            
+            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center">
+                <!--All Ch-->
+                <Button x:Name="AllChannel" Width="120" Tag="AllChannel" Click="ChangeChannelButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Border" Background="#1A71A1" Width="120" BorderBrush="#545454" BorderThickness="0 0 1.5 0" HorizontalAlignment="Center" CornerRadius="4 0 0 4">
+                                <Label Content="All Channels" FontSize="15" Foreground="White" FontFamily="Inter" HorizontalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                
+                <!--Ch 1-->
+                <Button x:Name="Channel1" Width="120" Tag="Channel1" Click="ChangeChannelButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Border" Background="#272727" BorderBrush="#545454" BorderThickness="0 0 1.5 0" Width="120" HorizontalAlignment="Center">
+                                <Label Content="Channel 1" FontSize="15" Foreground="White" FontFamily="Inter" HorizontalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                
+                <!--Ch 2-->
+                <Button x:Name="Channel2" Width="120" Tag="Channel2" Click="ChangeChannelButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Border" Background="#272727" BorderBrush="#545454" BorderThickness="0 0 1.5 0" Width="120" HorizontalAlignment="Center">
+                                <Label Content="Channel 2" FontSize="15" Foreground="White" FontFamily="Inter" HorizontalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                
+                <!--Ch 3-->
+                <Button x:Name="Channel3" Width="120" Tag="Channel3" Click="ChangeChannelButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Border" Background="#272727" BorderBrush="#545454" BorderThickness="0 0 1.5 0" Width="120" HorizontalAlignment="Center">
+                                <Label Content="Channel 3" FontSize="15" Foreground="White" FontFamily="Inter" HorizontalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                
+                <!--Ch 4-->
+                <Button x:Name="Channel4" Width="120" Tag="Channel4" Click="ChangeChannelButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Border" Background="#272727" BorderBrush="#545454" Width="120" HorizontalAlignment="Center" CornerRadius="0 4 4 0">
+                                <Label Content="Channel 4" FontSize="15" Foreground="White" FontFamily="Inter" HorizontalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
+            
+            <StackPanel Grid.Column="3"
                         Orientation="Horizontal"
                         HorizontalAlignment="Right">
                 <Button Content="-"
@@ -371,7 +430,7 @@
                                    Margin="10 0 10 0"
                                    FontSize="25"/>
 
-                            <Slider Grid.Column="1" Value="100" Minimum="0" Maximum="100">
+                            <Slider x:Name="TimeBarSlider" Grid.Column="1" Value="{Binding CurrentVidDuration, UpdateSourceTrigger=PropertyChanged}" Minimum="0">
                                 <Slider.Template>
                                     <ControlTemplate TargetType="Slider">
                                         <Grid>
@@ -398,7 +457,7 @@
 
                                             <Track Name="PART_Track">
                                                 <Track.Thumb>
-                                                    <Thumb>
+                                                    <Thumb DragCompleted="Thumb_DragCompleted" DragDelta="Thumb_DragDelta">
                                                         <Thumb.Template>
                                                             <ControlTemplate>
                                                                 <Border Name="Thumb" 

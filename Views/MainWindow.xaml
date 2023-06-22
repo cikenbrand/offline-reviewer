@@ -617,7 +617,7 @@
                         </Button>
 
                         <!--Take Snapshot Button-->
-                        <Button Margin="10 0 10 10" Height="80">
+                        <Button Margin="10 0 10 10" Height="80" Click="SnapshotButton_Click">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="Border" Background="#3667B1" CornerRadius="3">

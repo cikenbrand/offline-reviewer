@@ -1,8 +1,10 @@
 ﻿using MFORMATSLib;
+using Microsoft.Win32;
 using SIROffline.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
@@ -63,13 +65,14 @@ namespace SIROffline.Views
         private double dblPos = -1;
 
         MF_RECT[] overlayRect = new MF_RECT[4];
+
+        MFFrame frameToOverlay;
+        MFFrame[] frame = new MFFrame[4];
         private void ProcessFrames()
         {
             MFFactory frameFactory = new MFFactory();
             string pathToLocalFile = @"C:\Users\SIR-MOBILE-03\source\repos\SIROffline\Resources\Background.png";
 
-            MFFrame frameToOverlay;
-            MFFrame[] frame = new MFFrame[4];
 
             overlayRect[0].dblHeight = 324;
             overlayRect[0].dblWidth = 576;
@@ -115,6 +118,19 @@ namespace SIROffline.Views
 
                     string durationAnc;
                     frame[0].MFStrGet("myCustomTag", out durationAnc);
+
+                    for (int i = 0; i < frame.Length; i++)
+                    {
+                        if (frame[i] != null)
+                        {
+                            // Take snapshot
+                            if (!String.IsNullOrEmpty(snapshots[i]))
+                            {
+                                frame[i].MFVideoSaveToFile(snapshots[i]);
+                                snapshots[i] = String.Empty;
+                            }
+                        }
+                    }
 
                     // send current duration to ui (anc)
                     Application.Current.Dispatcher.Invoke(() =>
@@ -448,6 +464,31 @@ namespace SIROffline.Views
 
             if(mfPreview != null)
             mfPreview.PreviewAudioVolumeSet("", -1, -60 * (1 - audioPos));
+        }
+
+        private string[] snapshots = new string[4]; 
+        private void SnapshotButton_Click(object sender, RoutedEventArgs e)
+        {
+            SaveFileDialog saveFileDialog = new SaveFileDialog();
+            saveFileDialog.Filter = "PNG Image|*.png";
+            saveFileDialog.Title = "Save an Image File";
+
+            string[] fileName = new string[4];
+
+            if (saveFileDialog.ShowDialog() == true)
+            {
+                for(int i = 0; i < frame.Length; i++)
+                {
+                    if (frame[i] != null)
+                    {
+                        string directory = System.IO.Path.GetDirectoryName(saveFileDialog.FileName);
+                        string filename = System.IO.Path.GetFileNameWithoutExtension(saveFileDialog.FileName);
+                        string newFileName = $"Channel {i + 1}-{filename}.png";
+
+                        snapshots[i] = System.IO.Path.Combine(directory, newFileName);
+                    }
+                }
+            }
         }
     }
 }

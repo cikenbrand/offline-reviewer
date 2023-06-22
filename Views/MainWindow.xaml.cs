@@ -187,7 +187,7 @@ namespace SIROffline.Views
                     {
                         if (viewModel.SelectedVideos.Any() && viewModel.EventLogCsv != null && viewModel.DataLogCsv != null)
                         {
-                            mfPreview.PreviewEnable("", 0, 1);
+                            mfPreview.PreviewEnable("", 1, 1);
 
                             tb.Text = "STOP\nREVIEW";
                             isStartReview = true;
@@ -204,14 +204,13 @@ namespace SIROffline.Views
                             double duration;
                             mfReader[0].ReaderDurationGet(out duration);
                             TimeSpan time = TimeSpan.FromSeconds(duration);
+                            //string durationString = time.ToString(@"hh\:mm\:ss");
+                            //TotalDurationText.Content = durationString;
 
                             Application.Current.Dispatcher.Invoke(() =>
                             {
                                 TimeBarSlider.Maximum = duration;
                             });
-
-                            string durationString = time.ToString(@"hh\:mm\:ss");
-                            TotalDurationText.Content = durationString;
 
                             DisabledLeftBorder.Visibility = Visibility.Visible;
                         }
@@ -441,6 +440,14 @@ namespace SIROffline.Views
         private void Thumb_DragDelta(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
         {
             dblPos = TimeBarSlider.Value;
+        }
+
+        private void AudioThumb_DragDelta(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
+        {
+            double audioPos = (double)AudioSlider.Value / AudioSlider.Maximum;
+
+            if(mfPreview != null)
+            mfPreview.PreviewAudioVolumeSet("", -1, -60 * (1 - audioPos));
         }
     }
 }

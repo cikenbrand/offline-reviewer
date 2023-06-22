@@ -71,6 +71,7 @@
     <Compile Include="Converters\BooleanAndConverter.cs" />
     <Compile Include="Converters\BoolToVisibilityConverter.cs" />
     <Compile Include="Converters\CollectionToColorConverter.cs" />
+    <Compile Include="Converters\DoubleToIntConverter.cs" />
     <Compile Include="Converters\FileTypeToBoolConverter.cs" />
     <Compile Include="Converters\FileTypeToImageConverter.cs" />
     <Compile Include="Converters\FileTypeToVisibilityConverter.cs" />
@@ -168,6 +169,9 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Resources\Background.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\AudioEq.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -650,7 +650,7 @@
                     <StackPanel Grid.Row="1">
                         <Border Background="White" Opacity="0.5" Width="130" Height="2" Margin="0 0 0 12"/>
                         <!--Add Event Button-->
-                        <Button Margin="10 0 10 10" Height="80">
+                        <Button Margin="10 0 10 10" Height="80" Command="{Binding AddEventCommand}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="Border" Background="#3667B1" CornerRadius="3">

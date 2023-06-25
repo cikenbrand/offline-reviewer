@@ -29,6 +29,13 @@ namespace SIROffline.ViewModels
             set { SetProperty(ref _eventLogs, value); }
         }
 
+        private ObservableCollection<DataLog> _dataLog = new ObservableCollection<DataLog>();
+        public ObservableCollection<DataLog> DataLogs
+        {
+            get { return _dataLog; }
+            set { SetProperty(ref _dataLog, value); }
+        }
+
         private double currentVidDuration;
         public double CurrentVidDuration
         {
@@ -64,6 +71,7 @@ namespace SIROffline.ViewModels
         }
 
         public DelegateCommand ImportCommand { get; private set; }
+        public DelegateCommand AddEventCommand { get; set; }
 
         private FolderModel _currentFolder;
         public FolderModel CurrentFolder
@@ -84,6 +92,8 @@ namespace SIROffline.ViewModels
         public DelegateCommand<IFileSystemElement> NavigateCommand { get; private set; }
         public DelegateCommand<BreadcrumbItemModel> NavigateToBreadcrumbItemCommand { get; private set; }
 
+        public string AncDuration { get; set; }
+
         public MainWindowViewModel()
         {
             ImportedFolders = new ObservableCollection<IFileSystemElement>();
@@ -93,11 +103,46 @@ namespace SIROffline.ViewModels
 
             NavigateCommand = new DelegateCommand<IFileSystemElement>(Navigate);
             NavigateToBreadcrumbItemCommand = new DelegateCommand<BreadcrumbItemModel>(NavigateToBreadcrumbItem);
+            AddEventCommand = new DelegateCommand(AddEvent);
         }
 
-        private void StartStopReview()
+        private void AddEvent()
         {
+            if(!String.IsNullOrEmpty(AncDuration))
+            {
+                // Convert the string to a TimeSpan.
+                TimeSpan duration = TimeSpan.ParseExact(AncDuration, @"hh\:mm\:ss", CultureInfo.InvariantCulture);
 
+                // Create a new EventLog with the specified duration.
+                EventLog newEvent = new EventLog() { Duration = duration };
+
+                // Find the corresponding DataLog based on the duration.
+                DataLog correspondingDataLog = DataLogs.FirstOrDefault(d => d.Duration == duration);
+                if (correspondingDataLog != null)
+                {
+                    // If found, copy the same data to the new event.
+                    newEvent.File_Name = correspondingDataLog.File_Name;
+                    newEvent.File_Duration = correspondingDataLog.File_Duration;
+                    newEvent.Date = correspondingDataLog.Date;
+                    newEvent.Time = correspondingDataLog.Time;
+                    newEvent.Easting = correspondingDataLog.Easting;
+                    newEvent.Northing = correspondingDataLog.Northing;
+                    newEvent.Depth = correspondingDataLog.Depth;
+                }
+
+                // Add the new event to the collection.
+                EventLogs.Add(newEvent);
+
+                // Sort the collection by duration.
+                var sortedEventLogs = new ObservableCollection<EventLog>(EventLogs.OrderBy(e => e.Duration));
+                EventLogs = sortedEventLogs;
+
+                // Reset the No property.
+                for (int i = 0; i < EventLogs.Count; i++)
+                {
+                    EventLogs[i].No = i + 1; // Assigning a 1-based index for No
+                }
+            }
         }
 
         private void ImportFolder()
@@ -271,6 +316,7 @@ namespace SIROffline.ViewModels
                     if (DataLogCsv == file)
                     {
                         DataLogCsv = null;
+                        DataLogs.Clear();
                         RaisePropertyChanged(nameof(DataLogStatusMessage));
                     }
                     else if (EventLogCsv == file)
@@ -295,6 +341,18 @@ namespace SIROffline.ViewModels
                                 DataLogCsv = file;
                                 file.IsSelected = true;
                                 RaisePropertyChanged(nameof(DataLogStatusMessage));
+
+                                using (var reader = new StreamReader(DataLogCsv.Path))
+                                using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+                                {
+                                    var dataLogs = csv.GetRecords<DataLog>().ToList();
+
+                                    DataLogs.Clear();
+                                    foreach (var dataLog in dataLogs)
+                                    {
+                                        DataLogs.Add(dataLog);
+                                    }
+                                }
                             }
                         }
                         else if (window.SelectedCsvType == CsvType.EventLog)

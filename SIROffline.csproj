@@ -107,6 +107,7 @@
     <Compile Include="Interfaces\IFileSystemElement.cs" />
     <Compile Include="Models\BreadcrumbItemModel.cs" />
     <Compile Include="Models\BreadcrumbModel.cs" />
+    <Compile Include="Models\DataLog.cs" />
     <Compile Include="Models\EventLog.cs" />
     <Compile Include="Models\FileModel.cs" />
     <Compile Include="Models\FolderModel.cs" />

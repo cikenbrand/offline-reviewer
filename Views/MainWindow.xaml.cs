@@ -120,6 +120,7 @@ namespace SIROffline.Views
 
                     string durationAnc;
                     frame[0].MFStrGet("myCustomTag", out durationAnc);
+                    viewModel.AncDuration = durationAnc;
 
                     for (int i = 0; i < frame.Length; i++)
                     {

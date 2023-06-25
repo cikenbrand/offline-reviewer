@@ -1,9 +1,11 @@
-﻿using MFORMATSLib;
+﻿using CsvHelper;
+using MFORMATSLib;
 using Microsoft.Win32;
 using SIROffline.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
@@ -132,6 +134,22 @@ namespace SIROffline.Views
                         }
                     }
 
+                    int targetIndex = viewModel.EventLogs.ToList().FindIndex(log => log.Duration.ToString(@"hh\:mm\:ss") == durationAnc);
+
+                    // If there was a previously highlighted log, clear its IsCurrentDuration flag
+                    if (viewModel.PreviouslyHighlightedIndex >= 0)
+                    {
+                        viewModel.EventLogs[viewModel.PreviouslyHighlightedIndex].IsCurrentDuration = false;
+                        viewModel.PreviouslyHighlightedIndex = -1; // Reset the index as no log is highlighted now
+                    }
+
+                    if (targetIndex >= 0) // We found a match
+                    {
+                        viewModel.EventLogs[targetIndex].IsCurrentDuration = true;
+                        viewModel.PreviouslyHighlightedIndex = targetIndex;
+                    }
+
+
                     // send current duration to ui (anc)
                     Application.Current.Dispatcher.Invoke(() =>
                     {
@@ -207,6 +225,7 @@ namespace SIROffline.Views
 
                             tb.Text = "STOP\nREVIEW";
                             isStartReview = true;
+                            EventLogDataGrid.IsReadOnly = false;
 
                             for (int i = 0; i < viewModel.SelectedVideos.Count; i++)
                             {
@@ -261,6 +280,7 @@ namespace SIROffline.Views
             {
                 tb.Text = "START\nREVIEW";
                 isStartReview = false;
+                EventLogDataGrid.IsReadOnly = true;
 
                 mfPreview.PreviewEnable("", 0, 0);
 
@@ -488,6 +508,34 @@ namespace SIROffline.Views
                         snapshots[i] = System.IO.Path.Combine(directory, newFileName);
                     }
                 }
+            }
+        }
+
+        private void SaveEventLogButton_Click(object sender, RoutedEventArgs e)
+        {
+            var saveFileDialog = new Microsoft.Win32.SaveFileDialog
+            {
+                DefaultExt = ".csv",
+                Filter = "CSV Files (*.csv)|*.csv"
+            };
+
+            var result = saveFileDialog.ShowDialog();
+
+            if (result == true)
+            {
+                using (var writer = new StreamWriter(saveFileDialog.FileName))
+                using (var csv = new CsvWriter(writer, CultureInfo.InvariantCulture))
+                {
+                    csv.WriteRecords(viewModel.EventLogs);
+                }
+            }
+        }
+
+        private void EventLogDataGrid_AutoGeneratingColumn(object sender, DataGridAutoGeneratingColumnEventArgs e)
+        {
+            if (e.PropertyName == "IsCurrentDuration")
+            {
+                e.Cancel = true;
             }
         }
     }

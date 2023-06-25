@@ -1,4 +1,5 @@
-﻿using Prism.Commands;
+﻿using CsvHelper;
+using Prism.Commands;
 using Prism.Mvvm;
 using SIROffline.Interfaces;
 using SIROffline.Models;
@@ -6,6 +7,7 @@ using SIROffline.Views;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -18,6 +20,15 @@ namespace SIROffline.ViewModels
 {
     public class MainWindowViewModel : BindableBase
     {
+        public int PreviouslyHighlightedIndex { get; set; } = -1;
+
+        private ObservableCollection<EventLog> _eventLogs = new ObservableCollection<EventLog>();
+        public ObservableCollection<EventLog> EventLogs
+        {
+            get { return _eventLogs; }
+            set { SetProperty(ref _eventLogs, value); }
+        }
+
         private double currentVidDuration;
         public double CurrentVidDuration
         {
@@ -265,6 +276,7 @@ namespace SIROffline.ViewModels
                     else if (EventLogCsv == file)
                     {
                         EventLogCsv = null;
+                        EventLogs.Clear();
                         RaisePropertyChanged(nameof(EventLogStatusMessage));
                     }
                     file.IsSelected = false;
@@ -287,12 +299,76 @@ namespace SIROffline.ViewModels
                         }
                         else if (window.SelectedCsvType == CsvType.EventLog)
                         {
+                            string[] expectedHeaders = { "No", "Duration", "File_Name", "File_Duration", "Date", "Time", "Easting", "Northing", "Depth", "Length", "Height", "Width", "Event1", "Event2", "Event3", "DeletedAt", "Comment", "Anomaly" };
+
+                            string firstLine = "";
+                            try
+                            {
+                                firstLine = File.ReadLines(file.Path).FirstOrDefault();  // Read first line from file
+                            }
+                            catch(Exception ex)
+                            {
+                                // Show error message
+                                var errorDialogWindow = new ErrorDialogWindow();
+                                errorDialogWindow.ErrorMessageTB.Text = "Cannot access the file because it is currently being\r\nused by another application.";
+                                System.Media.SystemSounds.Exclamation.Play();
+                                errorDialogWindow.ShowDialog();
+                                return;
+                            }
+
+                            if (string.IsNullOrEmpty(firstLine))
+                            {
+                                // Show error message
+                                var errorDialogWindow = new ErrorDialogWindow();
+                                errorDialogWindow.ErrorMessageTB.Text = "Invalid CSV file: File is empty.";
+                                System.Media.SystemSounds.Exclamation.Play();
+                                errorDialogWindow.ShowDialog();
+                                return;
+                            }
+
+                            string[] headers = firstLine.Split(',');  // Split into individual headers
+
+                            if (headers.Length != expectedHeaders.Length)
+                            {
+                                // Show error message
+                                var errorDialogWindow = new ErrorDialogWindow();
+                                errorDialogWindow.ErrorMessageTB.Text = "Invalid CSV file: Incorrect number of headers.";
+                                System.Media.SystemSounds.Exclamation.Play();
+                                errorDialogWindow.ShowDialog();
+                                return;
+                            }
+
+                            for (int i = 0; i < headers.Length; i++)
+                            {
+                                if (!string.Equals(headers[i], expectedHeaders[i], StringComparison.OrdinalIgnoreCase))
+                                {
+                                    // Show error message
+                                    var errorDialogWindow = new ErrorDialogWindow();
+                                    errorDialogWindow.ErrorMessageTB.Text = $"Invalid CSV file: Expected header '{expectedHeaders[i]}' but found '{headers[i]}'.";
+                                    System.Media.SystemSounds.Exclamation.Play();
+                                    errorDialogWindow.ShowDialog();
+                                    return;
+                                }
+                            }
+
                             // Only select if there is no selected event log csv yet.
                             if (EventLogCsv == null)
                             {
                                 EventLogCsv = file;
                                 file.IsSelected = true;
                                 RaisePropertyChanged(nameof(EventLogStatusMessage));
+
+                                using (var reader = new StreamReader(file.Path))
+                                using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+                                {
+                                    var eventLogs = csv.GetRecords<EventLog>().ToList();
+
+                                    EventLogs.Clear();
+                                    foreach (var eventLog in eventLogs)
+                                    {
+                                        EventLogs.Add(eventLog);
+                                    }
+                                }
                             }
                         }
                     }

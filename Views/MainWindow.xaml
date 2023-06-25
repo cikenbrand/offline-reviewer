@@ -23,12 +23,14 @@
         <converters:CollectionToColorConverter x:Key="CollectionToColorConverter" />
         <converters:NullToColorConverter x:Key="NullToColorConverter" />
         <converters:DoubleToIntConverter x:Key="DoubleToIntConverter"/>
+        <converters:TimeToBooleanConverter x:Key="TimeToBooleanConverter"/>
     </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="30"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="3*"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <!--Top Bar-->
@@ -220,7 +222,7 @@
 
             <!--Left Bar-->
             <Grid Grid.Column="0">
-                <Border Margin="3 3 0 3"
+                <Border Margin="3 3 0 0"
                         CornerRadius="5"
                         Background="#171717">
                     <Grid>
@@ -282,7 +284,7 @@
                                                 CommandParameter="{Binding}">
                                             <Button.Template>
                                                 <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="Border" Background="Transparent" BorderBrush="Gray" BorderThickness="1.5" MinWidth="50" CornerRadius="4" Margin="0 0 8 0"> 
+                                                    <Border x:Name="Border" Background="Transparent" BorderBrush="Gray" BorderThickness="1.5" MinWidth="50" CornerRadius="4" Margin="0 0 8 0">
                                                         <Label x:Name="Label" Content="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}" Foreground="White" FontFamily="Inter" FontSize="15" HorizontalAlignment="Center"/>
                                                     </Border>
                                                     <ControlTemplate.Triggers>
@@ -364,7 +366,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        
+
                         <!--Imported Videos List-->
                         <Grid x:Name="ImportedVideoList" Visibility="Collapsed" Grid.Row="2" Margin="10" Panel.ZIndex="2">
                             <Border VerticalAlignment="Bottom" Background="#272727" BorderBrush="#727272" BorderThickness="1.5" Height="150" CornerRadius="5">
@@ -395,7 +397,7 @@
                                 </StackPanel>
                             </Border>
                         </Grid>
-                        
+
                         <!--Imported Event Log-->
                         <Grid x:Name="ImportedEventLog" Visibility="Collapsed" Grid.Row="2" Margin="10" Panel.ZIndex="2">
                             <Border VerticalAlignment="Bottom" Background="#272727" BorderBrush="#727272" BorderThickness="1.5" Height="150" CornerRadius="5">
@@ -440,7 +442,7 @@
                                     <Image Source="C:\Users\SIR-MOBILE-03\source\repos\SIROffline\Resources\Data.png" Width="40" Height="40" Margin="0 5 0 0"/>
                                     <Label Content="{Binding EventLogStatusMessage}" Foreground="{Binding EventLogCsv, Converter={StaticResource NullToColorConverter}}"/>
                                 </StackPanel>
-                                
+
                                 <!--Data Log-->
                                 <StackPanel Tag="DataLog" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" MouseEnter="FileList_MouseEnter" MouseLeave="FileList_MouseLeave">
                                     <Image Source="C:\Users\SIR-MOBILE-03\source\repos\SIROffline\Resources\Data.png" Width="40" Height="40" Margin="0 5 0 0"/>
@@ -462,7 +464,7 @@
 
             <!--Video Preview-->
             <Border Grid.Column="2"
-                    Margin="0 3 3 3"
+                    Margin="0 3 3 0"
                     CornerRadius="5"
                     Background="#171717">
                 <Grid>
@@ -550,7 +552,7 @@
 
             <!--Right Bar-->
             <Border Grid.Column="3"
-                    Margin="3"
+                    Margin="3 3 3 0"
                     CornerRadius="5"
                     Background="#171717">
                 <Grid>
@@ -676,7 +678,7 @@
                         </Button>
 
                         <!--Save Event Log Button-->
-                        <Button Margin="10 0 10 10" Height="80">
+                        <Button Margin="10 0 10 10" Height="80" Click="SaveEventLogButton_Click">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="Border" Background="#3667B1" CornerRadius="3">
@@ -706,14 +708,63 @@
                 </Grid>
             </Border>
         </Grid>
-        
+
+        <!-- GridSplitter -->
+        <GridSplitter Grid.Row="2" 
+                      HorizontalAlignment="Stretch" 
+                      VerticalAlignment="Stretch"
+                      Background="Black"
+                      Height="6" 
+                      ResizeDirection="Rows"
+                      ResizeBehavior="PreviousAndNext"/>
+
         <!--Data Grid Bar-->
-        <Grid Grid.Row="2"
-              Height="300"
+        <Grid Grid.Row="3"
               Background="#000000">
             <Border Background="#171717"
-                    Margin="3"
-                    CornerRadius="5"/>
+                    Margin="3 0 3 0"
+                    CornerRadius="5">
+
+                <DataGrid x:Name="EventLogDataGrid" IsReadOnly="True" IsSynchronizedWithCurrentItem="True" EnableRowVirtualization="False" VirtualizingPanel.ScrollUnit="Pixel" Background="#1b1b1b" CanUserReorderColumns="False" CanUserSortColumns="False" HeadersVisibility="Column" BorderThickness="0" HorizontalGridLinesBrush="#414141" VerticalGridLinesBrush="#414141" ItemsSource="{Binding EventLogs, UpdateSourceTrigger=PropertyChanged}" AutoGeneratingColumn="EventLogDataGrid_AutoGeneratingColumn">
+                    <DataGrid.Resources>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="#262626"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="FontSize" Value="16"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Setter Property="FontFamily" Value="Inter"/>
+                            <Setter Property="BorderBrush" Value="#414141"/>
+                            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+                            <Setter Property="Padding" Value="30 10 30 10"/>
+                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                        </Style>
+                    </DataGrid.Resources>
+                    <DataGrid.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsCurrentDuration}" Value="True">
+                                    <Setter Property="Background" Value="Green" />
+                                    <Setter Property="Foreground" Value="Red"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                            <Setter Property="Background" Value="#1B1B1B"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="FontSize" Value="15"/>
+                            <Setter Property="Padding" Value="5"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="{x:Type DataGridCell}">
+                                        <Border Padding="17 12 15 10" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                                            <ContentPresenter/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </DataGrid.CellStyle>
+                </DataGrid>
+            </Border>
         </Grid>
     </Grid>
 </Window>

@@ -92,7 +92,10 @@ namespace SIROffline.ViewModels
         public DelegateCommand<IFileSystemElement> NavigateCommand { get; private set; }
         public DelegateCommand<BreadcrumbItemModel> NavigateToBreadcrumbItemCommand { get; private set; }
 
+        public DelegateCommand DeleteRowCommand { get; set; }
+
         public string AncDuration { get; set; }
+
 
         public MainWindowViewModel()
         {
@@ -335,6 +338,58 @@ namespace SIROffline.ViewModels
                     {
                         if (window.SelectedCsvType == CsvType.DataLog)
                         {
+                            string[] expectedHeaders = { "DateTime", "Duration", "File_Name", "File_Duration", "Date", "Time", "Easting", "Northing", "Depth" };
+
+                            string firstLine = "";
+                            try
+                            {
+                                firstLine = File.ReadLines(file.Path).FirstOrDefault();  // Read first line from file
+                            }
+                            catch (Exception ex)
+                            {
+                                // Show error message
+                                var errorDialogWindow = new ErrorDialogWindow();
+                                errorDialogWindow.ErrorMessageTB.Text = "Cannot access the file because it is currently being\r\nused by another application.";
+                                System.Media.SystemSounds.Exclamation.Play();
+                                errorDialogWindow.ShowDialog();
+                                return;
+                            }
+
+                            if (string.IsNullOrEmpty(firstLine))
+                            {
+                                // Show error message
+                                var errorDialogWindow = new ErrorDialogWindow();
+                                errorDialogWindow.ErrorMessageTB.Text = "Invalid Data Log file: File is empty.";
+                                System.Media.SystemSounds.Exclamation.Play();
+                                errorDialogWindow.ShowDialog();
+                                return;
+                            }
+
+                            string[] headers = firstLine.Split(',');  // Split into individual headers
+
+                            if (headers.Length != expectedHeaders.Length)
+                            {
+                                // Show error message
+                                var errorDialogWindow = new ErrorDialogWindow();
+                                errorDialogWindow.ErrorMessageTB.Text = "Invalid Data Log file: Incorrect number of headers.";
+                                System.Media.SystemSounds.Exclamation.Play();
+                                errorDialogWindow.ShowDialog();
+                                return;
+                            }
+
+                            for (int i = 0; i < headers.Length; i++)
+                            {
+                                if (!string.Equals(headers[i], expectedHeaders[i], StringComparison.OrdinalIgnoreCase))
+                                {
+                                    // Show error message
+                                    var errorDialogWindow = new ErrorDialogWindow();
+                                    errorDialogWindow.ErrorMessageTB.Text = $"Invalid Data Log file: Expected header '{expectedHeaders[i]}' but found '{headers[i]}'.";
+                                    System.Media.SystemSounds.Exclamation.Play();
+                                    errorDialogWindow.ShowDialog();
+                                    return;
+                                }
+                            }
+
                             // Only select if there is no selected data log csv yet.
                             if (DataLogCsv == null)
                             {
@@ -378,7 +433,7 @@ namespace SIROffline.ViewModels
                             {
                                 // Show error message
                                 var errorDialogWindow = new ErrorDialogWindow();
-                                errorDialogWindow.ErrorMessageTB.Text = "Invalid CSV file: File is empty.";
+                                errorDialogWindow.ErrorMessageTB.Text = "Invalid Event Log file: File is empty.";
                                 System.Media.SystemSounds.Exclamation.Play();
                                 errorDialogWindow.ShowDialog();
                                 return;
@@ -390,7 +445,7 @@ namespace SIROffline.ViewModels
                             {
                                 // Show error message
                                 var errorDialogWindow = new ErrorDialogWindow();
-                                errorDialogWindow.ErrorMessageTB.Text = "Invalid CSV file: Incorrect number of headers.";
+                                errorDialogWindow.ErrorMessageTB.Text = "Invalid Event Log file: Incorrect number of headers.";
                                 System.Media.SystemSounds.Exclamation.Play();
                                 errorDialogWindow.ShowDialog();
                                 return;
@@ -402,7 +457,7 @@ namespace SIROffline.ViewModels
                                 {
                                     // Show error message
                                     var errorDialogWindow = new ErrorDialogWindow();
-                                    errorDialogWindow.ErrorMessageTB.Text = $"Invalid CSV file: Expected header '{expectedHeaders[i]}' but found '{headers[i]}'.";
+                                    errorDialogWindow.ErrorMessageTB.Text = $"Invalid Event Log file: Expected header '{expectedHeaders[i]}' but found '{headers[i]}'.";
                                     System.Media.SystemSounds.Exclamation.Play();
                                     errorDialogWindow.ShowDialog();
                                     return;

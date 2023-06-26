@@ -4,6 +4,7 @@ using Microsoft.Win32;
 using SIROffline.ViewModels;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -73,7 +74,7 @@ namespace SIROffline.Views
         private void ProcessFrames()
         {
             MFFactory frameFactory = new MFFactory();
-            string pathToLocalFile = @"C:\Users\SIR-MOBILE-03\source\repos\SIROffline\Resources\Background.png";
+            string pathToLocalFile = @"C:\Users\sirri\source\repos\OfflineReviewer\Resources\Background.png";
 
 
             overlayRect[0].dblHeight = 324;
@@ -119,7 +120,7 @@ namespace SIROffline.Views
                     }
 
                     string durationAnc;
-                    frame[0].MFStrGet("myCustomTag", out durationAnc);
+                    frame[0].MFStrGet("duration", out durationAnc);
                     viewModel.AncDuration = durationAnc;
 
                     for (int i = 0; i < frame.Length; i++)
@@ -537,6 +538,44 @@ namespace SIROffline.Views
             if (e.PropertyName == "IsCurrentDuration")
             {
                 e.Cancel = true;
+            }
+        }
+
+        private void DataGridRow_MouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            // Prevent the event from bubbling up and triggering the selection to change.
+            e.Handled = true;
+
+            // Cast the sender as a DataGridRow
+            var row = sender as DataGridRow;
+
+            // If the row is not null, select it and show the context menu.
+            if (row != null)
+            {
+                row.IsSelected = true;
+                ContextMenu cm = this.FindResource("EventLogContextMenu") as ContextMenu;
+                if (cm != null)
+                {
+                    cm.PlacementTarget = row;
+                    cm.IsOpen = true;
+                }
+            }
+        }
+
+        private void DeleteRowMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            var selectedEvL = EventLogDataGrid.SelectedItem as SIROffline.Models.EventLog;
+
+            viewModel.EventLogs.Remove(selectedEvL);
+
+            // Sort the collection by duration.
+            var sortedEventLogs = new ObservableCollection<SIROffline.Models.EventLog>(viewModel.EventLogs.OrderBy(el => el.Duration));
+            viewModel.EventLogs = sortedEventLogs;
+
+            // Reset the No property.
+            for (int i = 0; i < viewModel.EventLogs.Count; i++)
+            {
+                viewModel.EventLogs[i].No = i + 1; // Assigning a 1-based index for No
             }
         }
     }

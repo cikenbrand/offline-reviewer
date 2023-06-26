@@ -19,11 +19,11 @@ namespace SIROffline.Converters
                 switch (fileType)
                 {
                     case FileType.Folder:
-                        return @"C:\Users\SIR-MOBILE-03\source\repos\SIROffline\Resources\Folder.png";
+                        return @"pack://application:,,,/Resources/Folder.png";
                     case FileType.Csv:
-                        return @"C:\Users\SIR-MOBILE-03\source\repos\SIROffline\Resources\Data.png";
+                        return @"pack://application:,,,/Resources/Data.png";
                     case FileType.Video:
-                        return @"C:\Users\SIR-MOBILE-03\source\repos\SIROffline\Resources\Video.png";
+                        return @"pack://application:,,,/Resources/Video.png";
                 }
             }
 

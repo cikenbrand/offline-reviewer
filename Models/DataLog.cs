@@ -14,8 +14,8 @@ namespace SIROffline.Models
         public TimeSpan File_Duration { get; set; }
         public DateTime Date { get; set; }
         public TimeSpan Time { get; set; }
-        public double Easting { get; set; }
-        public double Northing { get; set; }
-        public double Depth { get; set; }
+        public string Easting { get; set; }
+        public string Northing { get; set; }
+        public string Depth { get; set; }
     }
 }

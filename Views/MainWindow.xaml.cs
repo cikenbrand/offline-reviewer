@@ -76,7 +76,6 @@ namespace SIROffline.Views
             MFFactory frameFactory = new MFFactory();
             string pathToLocalFile = @"C:\Users\sirri\source\repos\OfflineReviewer\Resources\Background.png";
 
-
             overlayRect[0].dblHeight = 324;
             overlayRect[0].dblWidth = 576;
             overlayRect[0].dblPosX = 0;
